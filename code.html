@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>TEST</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; background:#111; color:#eee; }
+  h1 { font-size: 1.3rem; }
+  section { background:#1b1b1b; border:1px solid #333; border-radius:10px; padding:18px 20px; margin-bottom:18px; }
+  label { display:block; margin-bottom:6px; font-size:.9rem; color:#aaa; }
+  input { width:100%; padding:8px 10px; background:#0d0d0d; border:1px solid #444; color:#fff; border-radius:6px; box-sizing:border-box; }
+  button { margin-top:10px; padding:8px 14px; background:#3b82f6; border:none; border-radius:6px; color:#fff; cursor:pointer; }
+  button:hover { background:#2563eb; }
+  .ok { color:#4ade80; }
+  .no { color:#f87171; }
+</style>
+</head>
+<body>
+
+<h1>test</h1>
+<section>
+  <label>guess</label>
+  <input id="guessInput" placeholder="write your guess here..." />
+  <button onclick="checkGuess()">Check Guess</button>
+  <p id="result"></p>
+</section>
+
+<script>
+const ROTATING_KEY = [17, 42, 9, 63, 5, 88, 21, 34];
+
+function rotKeyByte(i) {
+  return ROTATING_KEY[i % ROTATING_KEY.length] ^ (i * 7 + 13);
+}
+
+function decodePassword(entry) {
+  const bytes = atob(entry.blob).split('').map(c => c.charCodeAt(0));
+  const realBytes = entry.map.map(idx => bytes[idx]);
+  const unreversed = realBytes.reverse();
+  const chars = unreversed.map((code, i) => String.fromCharCode(code ^ rotKeyByte(i)));
+  return chars.join('');
+}
+
+const PUZZLES = {
+  puzzle_1: {
+    blob: "FXHHvWxzSUwFdw==",
+    map: [1,5,7,9],
+    length: 4
+  },
+  puzzle_2: {
+    blob: "z0R9i0DMewnrTg9y2n6FWwRv",
+    map: [2,4,7,9,11,13,15,17],
+    length: 8
+  }
+};
+
+function checkGuess() {
+  const guess = document.getElementById('guessInput').value;
+  const el = document.getElementById('result');
+
+  for (const key in PUZZLES) {
+    const correct = decodePassword(PUZZLES[key]);
+    if (guess === correct) {
+      el.textContent = `Correct! ${key} completed.`;
+      el.className = 'ok';
+      return;
+    }
+  }
+
+  el.textContent = 'wrong';
+  el.className = 'no';
+}
+</script>
+
+</body>
+</html>
